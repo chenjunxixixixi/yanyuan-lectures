@@ -31,10 +31,40 @@ jobs:
           if [ -f site/data/lectures.json ]; then cp site/data/lectures.json saved.json; fi
           python -m zipfile -e site-source.zip site
           if [ -f saved.json ]; then mv saved.json site/data/lectures.json; fi
+      - uses: actions/cache/restore@v5
+        with:
+          path: .lecture-cache/translations-en.json
+          key: lecture-english-v1-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: lecture-english-v1-
+      - uses: actions/cache@v5
+        with:
+          path: site/.cache/argos-zh-en-1.9
+          key: argos-zh-en-1.9-v1
       - name: Refresh public sources
         if: github.event_name != 'push'
         working-directory: site
-        run: python -X utf8 crawler.py --quick --pages 1 --limit 100
+        run: python -X utf8 crawler.py --quick --cover-details 3 --pages 1 --limit 100
+      - name: Restore English translations
+        run: |
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          seed = Path('site/data/translations-en.json')
+          cached = Path('.lecture-cache/translations-en.json')
+          if cached.exists():
+              combined = json.loads(cached.read_bytes())
+              combined.update(json.loads(seed.read_bytes()))
+              seed.write_text(json.dumps(combined, ensure_ascii=False), encoding='utf-8')
+          PY
+      - name: Translate new public lecture details
+        id: translate
+        continue-on-error: true
+        working-directory: site
+        run: |
+          python -m pip install --disable-pip-version-check ctranslate2==4.8.3 sentencepiece==0.2.1 pypinyin==0.55.0
+          python -X utf8 translate_content.py
+          mkdir -p ../.lecture-cache
+          cp data/translations-en.json ../.lecture-cache/translations-en.json
       - name: Build site
         working-directory: site
         run: python -X utf8 build_pages.py
@@ -46,3 +76,8 @@ jobs:
         with:
           path: site/data/lectures.json
           key: lecture-v1-${{ github.run_id }}-${{ github.run_attempt }}
+      - uses: actions/cache/save@v5
+        if: steps.translate.outcome == 'success'
+        with:
+          path: .lecture-cache/translations-en.json
+          key: lecture-english-v1-${{ github.run_id }}-${{ github.run_attempt }}
