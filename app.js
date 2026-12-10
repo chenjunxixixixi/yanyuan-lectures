@@ -1,6 +1,7 @@
 "use strict";
 
 const languageKey = "yanyuan-lectures.language";
+const linkParams = new URLSearchParams(location.search);
 const english = {
   "燕园讲坛": "Yanyuan Lectures",
   "北京大学讲座索引": "Peking University Lecture Index",
@@ -21,6 +22,13 @@ const english = {
   "浏览讲座": "Browse lectures",
   "查看日历": "View calendar",
   "未来七天": "Next 7 days",
+  "近期讲座": "Upcoming lectures",
+  "暂无即将举行的讲座": "No upcoming lectures",
+  "分享讲座": "Share lecture",
+  "分享此页": "Share this view",
+  "链接已复制": "Link copied",
+  "复制此链接": "Copy this link",
+  "未找到分享的讲座": "The shared lecture could not be found",
   "讲座统计": "Lecture statistics",
   "已收录": "Notices",
   "待开始": "Upcoming",
@@ -86,6 +94,16 @@ const english = {
   "关闭讲座详情": "Close lecture details",
   "时间": "Time",
   "地点": "Venue",
+  "校区": "Campus",
+  "报名 ↗": "Register ↗",
+  "报名见原文 ↗": "Registration in original notice ↗",
+  "校区地图 ↗": "Campus map ↗",
+  "燕园校区": "Yanyuan Campus",
+  "深圳研究生院": "Shenzhen Graduate School",
+  "承泽园": "Chengzeyuan",
+  "医学部": "Health Science Center",
+  "昌平校区": "Changping Campus",
+  "大兴校区": "Daxing Campus",
   "主讲": "Speaker",
   "来源": "Source",
   "添加到日历": "Add to calendar",
@@ -234,6 +252,8 @@ let language = "zh-CN";
 try {
   if (localStorage.getItem(languageKey) === "en") language = "en";
 } catch { /* The toggle still works when storage is unavailable. */ }
+if (linkParams.get("lang") === "en") language = "en";
+if (linkParams.get("lang") === "zh") language = "zh-CN";
 const isEnglish = () => language === "en";
 const t = (value) => (isEnglish() ? english[value] || value : value);
 const pendingTranslations = {
@@ -346,6 +366,8 @@ const heroWeekRange = byId("hero-week-range");
 const dialog = byId("lecture-dialog");
 const searchInput = byId("lecture-search");
 const period = byId("lecture-period");
+const shareView = byId("share-view");
+const shareDetail = byId("detail-share");
 const viewControls = Array.from(document.querySelectorAll("[data-view]"));
 
 function beijingDay(now = Date.now()) {
@@ -354,6 +376,12 @@ function beijingDay(now = Date.now()) {
 
 function timeAt(date, clock) {
   return new Date(date + "T" + clock + ":00+08:00");
+}
+
+function validLinkDate(value) {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(value) || Number(value.slice(0, 4)) < 100) return "";
+  const date = new Date(value + "T00:00:00Z");
+  return Number.isFinite(date.getTime()) && date.toISOString().slice(0, 10) === value ? value : "";
 }
 
 function statusFor(event, now, today) {
@@ -375,18 +403,24 @@ function readBookmarks() {
 }
 
 const started = Date.now();
+const linkedDate = validLinkDate(linkParams.get("date") || "");
+const linkedMonth = validLinkDate((linkParams.get("month") || "") + "-01").slice(0, 7);
+const linkedPeriod = linkParams.get("period");
+const linkedSubject = linkParams.get("subject");
+let pendingLecture = (linkParams.get("lecture") || "").trim().slice(0, 128);
 const state = {
-  view: "grid",
-  month: beijingDay(started).slice(0, 7),
-  day: "",
-  school: "",
-  subject: "all",
-  period: "all",
+  view: linkedDate || linkedMonth ? "calendar" : "grid",
+  month: linkedDate.slice(0, 7) || linkedMonth || beijingDay(started).slice(0, 7),
+  day: linkedDate,
+  school: linkParams.get("school") || "",
+  subject: Object.prototype.hasOwnProperty.call(topics, linkedSubject) ? linkedSubject : "all",
+  period: ["upcoming", "past", "unknown"].includes(linkedPeriod) ? linkedPeriod : "all",
   bookmarks: readBookmarks(),
   limit: pageSize,
   offset: 0,
   archivePage: false,
 };
+searchInput.value = linkParams.get("q") || "";
 let activeEvent = null;
 let lastDetailTrigger = null;
 let toastTimer = null;
@@ -490,6 +524,7 @@ function showCover(visual, event, poster, getCampusPhoto, lazy = true) {
     image.classList.toggle("campus-cover", isCampus);
     image.alt = "";
     image.loading = lazy ? "lazy" : "eager";
+    if (lazy) image.fetchPriority = "low";
     image.decoding = "async";
     image.referrerPolicy = "no-referrer";
     image.addEventListener("load", () => image.classList.add("is-loaded"), {once: true});
@@ -642,6 +677,7 @@ function renderControls() {
     button.setAttribute("aria-pressed", String(button.dataset.filter === state.subject));
   }
   period.value = state.period;
+  if (shareView) shareView.hidden = state.view === "saved";
 }
 
 function matchesSearch(event, tokens) {
@@ -823,6 +859,8 @@ function render() {
     }
     return card;
   }));
+  const basicList = byId("static-lectures");
+  if (basicList && events.length) basicList.hidden = true;
   if (focusedCard && focusedAction) {
     const next = lectureGrid.querySelector("[data-entry='" + CSS.escape(focusedCard.dataset.entry) + "'] [data-action='" + CSS.escape(focusedAction) + "']");
     (next || byId("lectures")).focus({ preventScroll: true });
@@ -889,6 +927,54 @@ function announce(message) {
   toastTimer = setTimeout(() => { toast.hidden = true; }, 2500);
 }
 
+async function shareLink(lecture = null) {
+  const url = new URL(onlineMode && /^https?:$/.test(location.protocol)
+    ? location.href : "https://chenjunxixixixi.github.io/yanyuan-lectures/");
+  url.search = "";
+  url.hash = "lectures";
+  const params = url.searchParams;
+  params.set("lang", isEnglish() ? "en" : "zh");
+  if (lecture) {
+    params.set("lecture", lecture.id);
+  } else {
+    if (state.view === "calendar") params.set(state.day ? "date" : "month", state.day || state.month);
+    if (state.view === "grid" && state.period !== "all") params.set("period", state.period);
+    if (state.school) params.set("school", state.school);
+    if (state.subject !== "all") params.set("subject", state.subject);
+    if (searchInput.value.trim()) params.set("q", searchInput.value.trim());
+  }
+  const title = lecture ? eventText(lecture, "title", "学术讲座") : t("燕园讲坛");
+  if (navigator.share) {
+    try {
+      await navigator.share({title, url: url.href});
+      return;
+    } catch (error) {
+      if (error.name === "AbortError") return;
+    }
+  }
+  try {
+    await navigator.clipboard.writeText(url.href);
+    announce(t("链接已复制"));
+  } catch {
+    window.prompt(t("复制此链接"), url.href);
+  }
+}
+
+function openLinkedLecture(complete) {
+  if (!pendingLecture) return;
+  const record = records.get(pendingLecture);
+  if (record) {
+    pendingLecture = "";
+    if (!dialog.open) {
+      const detailButton = [...lectureGrid.children].find((card) => card.dataset.entry === record.id)?.querySelector("[data-action='detail']");
+      openDetail(record, detailButton);
+    }
+  } else if (complete) {
+    pendingLecture = "";
+    announce(t("未找到分享的讲座"));
+  }
+}
+
 function toggleBookmark(event) {
   const saved = state.bookmarks.has(event.id);
   if (saved) state.bookmarks.delete(event.id);
@@ -904,6 +990,35 @@ function toggleBookmark(event) {
   announce(message);
 }
 
+const campusDetails = {
+  yanyuan: ["燕园校区", "https://isdplus.pku.edu.cn/ORIENTATION/zwb/cyxx1/bjdxyyxqdt.htm"],
+  shenzhen: ["深圳研究生院", "https://www.phbs.pku.edu.cn/xygk/xyfw.htm"],
+  chengzeyuan: ["承泽园"],
+  "health-science": ["医学部"],
+  changping: ["昌平校区"],
+  daxing: ["大兴校区"],
+};
+
+function renderAttendance(event) {
+  const registration = officialUrl(event.registration);
+  const registrationNotice = event.registrationInNotice ? officialUrl(event.url) : "";
+  const register = byId("detail-register");
+  register.hidden = !(registration || registrationNotice);
+  byId("detail-register-label").textContent = t(registration ? "报名 ↗" : "报名见原文 ↗");
+  if (!register.hidden) register.href = registration || registrationNotice;
+  else register.removeAttribute("href");
+
+  const [campus, map] = Object.prototype.hasOwnProperty.call(campusDetails, event.campus) ? campusDetails[event.campus] : [];
+  const building = isEnglish() ? event.buildingEn : event.building;
+  const label = [campus ? t(campus) : "", building].filter(Boolean).join(" · ");
+  byId("detail-campus").textContent = label;
+  byId("detail-campus-row").hidden = !label;
+  const campusMap = byId("detail-map");
+  campusMap.hidden = !map;
+  if (map) campusMap.href = map;
+  else campusMap.removeAttribute("href");
+}
+
 function renderDetail(event) {
   showCover(byId("detail-visual"), event, posterFor(event, true),
     (record) => visibleCampusPhotos.get(record.id) || campusPhotos[coverPattern(record.id) % campusPhotos.length], false);
@@ -916,6 +1031,7 @@ function renderDetail(event) {
   byId("detail-location").textContent = eventText(event, "location", "地点见原文");
   byId("detail-speaker").textContent = eventText(event, "speaker", "主讲人见原文");
   byId("detail-source").textContent = eventUnitName(event, true);
+  renderAttendance(event);
   const link = byId("detail-original");
   const href = officialUrl(event.url);
   link.href = href;
@@ -1066,6 +1182,11 @@ lectureGrid.addEventListener("click", (event) => {
 });
 byId("detail-bookmark").addEventListener("click", () => toggleBookmark(activeEvent));
 byId("detail-ics").addEventListener("click", () => exportEvent(activeEvent));
+shareView?.addEventListener("click", () => shareLink());
+if (shareDetail) {
+  shareDetail.hidden = false;
+  shareDetail.addEventListener("click", () => { if (activeEvent) return shareLink(activeEvent); });
+}
 dialog.querySelector(".close-dialog").addEventListener("click", () => dialog.close());
 dialog.addEventListener("click", (event) => {
   if (event.target === dialog) dialog.close();
@@ -1140,7 +1261,12 @@ let liveState = data.recent && data.updatedAt && events.length
 
 function wantsArchive() {
   if (!archiveMode || (!data.recent && events.length)) return false;
-  return Boolean(state.archivePage || searchInput.value.trim() || state.view !== "grid" || state.period === "unknown"
+  if ((pendingLecture && !records.has(pendingLecture)) || state.archivePage) return true;
+  if (state.view === "calendar") {
+    // Every dated talk today or later is already present in the recent snapshot.
+    return !state.day || state.day < beijingDay();
+  }
+  return Boolean(searchInput.value.trim() || state.view === "saved" || state.period === "unknown"
     || state.period === "past" || (state.period === "all" && (state.school || state.subject !== "all")));
 }
 
@@ -1231,6 +1357,7 @@ async function pollLive(force = false, archive = false) {
       applyLive(snapshot);
       version = snapshot.updatedAt;
     }
+    openLinkedLecture(!snapshot.recent);
     if (!data.recent) archiveFailed = false;
     if (onlineMode) {
       onlineRevision = nextRevision;
@@ -1272,6 +1399,7 @@ byId("live-refresh").addEventListener("click", async () => {
 });
 applyLive(data);
 renderLiveState();
+openLinkedLecture(!data.recent && (events.length > 0 || window.YANYUAN_OFFLINE));
 if (!data.recent || !events.length || !data.updatedAt) pollLive();
 if (/^https?:$/.test(location.protocol) && !window.YANYUAN_OFFLINE) {
   setInterval(() => { if (!document.hidden) pollLive(); }, onlineMode ? 60000 : 3000);

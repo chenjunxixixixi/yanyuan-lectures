@@ -26,11 +26,12 @@
     })();
   </script>
   <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="styles.css?v=85452add0e72">
+  <link rel="stylesheet" href="styles.css?v=28ca4d6aa8c3">
+  <noscript><style>.header-actions,.hero-overview,.explorer-tools,.browse-panel,.results-bar,a[data-view="calendar"]{display:none}</style></noscript>
   <script>window.YANYUAN_HOSTED=true;window.YANYUAN_SCHEDULED=true;window.YANYUAN_DATA_URL="./lectures.json";window.YANYUAN_RECENT_URL="./recent-lectures.json";if (location.hostname === "yanyuan-lectures-mirror.onrender.com") window.YANYUAN_MIRROR_FEED="https://raw.githubusercontent.com/chenjunxixixixi/yanyuan-lectures/mirror/";</script>
-  <script src="data.js?v=23e76c91cbfe" defer></script>
-  <script src="live-adapter.js?v=75bfe915b91b" defer></script>
-  <script src="app.js?v=90f9bfd938b2" defer></script>
+  <script src="data.js?v=c1742ce0462e" defer></script>
+  <script src="live-adapter.js?v=d362e0a6e3b5" defer></script>
+  <script src="app.js?v=b02d3a1b525f" defer></script>
 </head>
 <body id="top">
   <svg class="symbols" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
@@ -47,6 +48,7 @@
     <symbol id="icon-close" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></symbol>
     <symbol id="icon-layers" viewBox="0 0 24 24"><path d="m12 3 9 5-9 5-9-5zm9 9-9 5-9-5m18 4-9 5-9-5"/></symbol>
     <symbol id="icon-download" viewBox="0 0 24 24"><path d="M12 3v12m-4-4 4 4 4-4M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></symbol>
+    <symbol id="icon-share" viewBox="0 0 24 24"><path d="M12 15V3m-4 4 4-4 4 4M7 12H5a2 2 0 0 0-2 2v5a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-5a2 2 0 0 0-2-2h-2"/></symbol>
   </svg>
   <a class="skip-link" href="#lectures"><span data-i18n="跳到讲座列表">跳到讲座列表</span></a>
   <header class="site-header">
@@ -167,9 +169,16 @@
       <div class="results-bar">
         <p id="results-label" role="status"></p>
         <button class="text-button" id="clear-day" type="button" hidden data-i18n="查看本月全部">查看本月全部</button>
+        <button class="text-button share-view" id="share-view" type="button" hidden><svg class="icon" aria-hidden="true"><use href="#icon-share"/></svg><span data-i18n="分享此页">分享此页</span></button>
         <span class="results-zone"><svg class="icon"><use href="#icon-clock"/></svg> <span data-i18n="北京时间">北京时间</span></span>
       </div>
 
+      <div id="static-lectures" class="static-lectures"><h3 data-i18n="近期讲座">近期讲座</h3><ul class="static-lecture-list"><li class="static-lecture"><span class="static-lecture-time"><time datetime="2026-12-10">12月10日</time> · December 10, 2026, 16:00 (CST)</span><a href="https://stl.pku.edu.cn/cn/news/news/a4352.html">讲座预告 | AI and US courts</a></li>
+<li class="static-lecture"><span class="static-lecture-time"><time datetime="2026-12-11">12月11日</time> · 09:00–12:20</span><a href="https://mp.weixin.qq.com/s?__biz=Mzg4OTY3Njk1NQ%3D%3D&amp;mid=2247500281&amp;idx=1&amp;sn=0e3480fea73e504929acb5fad6bbd48b&amp;chksm=ce948aa752a74bdd9237cd0ed72829c0cb5f39f274dfbc06a54027152857299967e3b80aef35#rd">论坛预告丨第二十七届北大生物医学论坛——人文与照护专场</a></li>
+<li class="static-lecture"><span class="static-lecture-time"><time datetime="2026-12-11">12月11日</time> · 13:00--14:30</span><a href="https://www.bio.pku.edu.cn/homes/Index/news_cont/7/19240.html">Spatially-Resolved RNA Translatome Profiling at Molecular Resolution in Early Embryogenesis</a></li>
+<li class="static-lecture"><span class="static-lecture-time"><time datetime="2026-12-11">12月11日</time> · 14:00:00</span><a href="https://resource.pku.edu.cn/index.php?r=lecturepre%2Fview&amp;id=2149">蛋白质编辑：触及核心</a></li>
+<li class="static-lecture"><span class="static-lecture-time"><time datetime="2026-12-11">12月11日</time> · 14:30–17:30</span><a href="https://mp.weixin.qq.com/s?__biz=MzA4MDAxMzcwNw%3D%3D&amp;mid=2651999814&amp;idx=1&amp;sn=7df04cf35c3bb8068b72339cef8e97f8&amp;chksm=852576721e6250c043ba70aee938174774ada3886ceb51171e808a42dad09d562121da18bd8a#rd">学术活动 | “人工智能时代国际政治论文的写作与发表”讲座暨工作坊报名</a></li>
+<li class="static-lecture"><span class="static-lecture-time"><time datetime="2026-12-11">12月11日</time> · 15:00–17:00</span><a href="https://mp.weixin.qq.com/s?__biz=Mzg5NjU1MzM2OQ%3D%3D&amp;mid=2247505557&amp;idx=2&amp;sn=2aef2200289b43ba3c93e04687fa35ba&amp;chksm=c1c95eaa91f78535a94fc46a2bf14ad56294e8bd19e1c089b45f93dfa1a509de4f8c19ec10d2#rd">E起学术 | 电子学院前沿论坛第112期预告</a></li></ul></div>
       <div id="lecture-grid" class="lecture-grid"></div>
       <div id="empty-state" class="empty-state" hidden>
         <span class="empty-icon"><svg class="icon"><use href="#icon-search"/></svg></span>
@@ -178,7 +187,7 @@
         <button class="button subtle-button" type="button" id="reset-filters" data-i18n="清除筛选">清除筛选</button>
       </div>
       <div class="more-row"><button id="previous-results" class="button subtle-button" type="button" hidden data-i18n="上一页">上一页</button><button id="show-more" class="button subtle-button" type="button" hidden data-i18n="加载更多">加载更多</button></div>
-      <noscript><p class="empty-state" data-i18n="启用 JavaScript 后即可查看和筛选讲座。">启用 JavaScript 后即可查看和筛选讲座。</p></noscript>
+      <noscript><p class="static-hint">启用 JavaScript 可搜索和筛选讲座。</p></noscript>
     </section>
 
     <section class="sources-band" aria-labelledby="sources-heading" id="sources">
@@ -267,11 +276,15 @@
       <dl class="detail-facts">
         <div><dt><svg class="icon"><use href="#icon-calendar"/></svg> <span data-i18n="时间">时间</span></dt><dd id="detail-when"></dd></div>
         <div><dt><svg class="icon"><use href="#icon-pin"/></svg> <span data-i18n="地点">地点</span></dt><dd id="detail-location"></dd></div>
+        <div id="detail-campus-row" hidden><dt><svg class="icon" aria-hidden="true"><use href="#icon-building"/></svg> <span data-i18n="校区">校区</span></dt><dd id="detail-campus"></dd></div>
         <div><dt><svg class="icon"><use href="#icon-user"/></svg> <span data-i18n="主讲">主讲</span></dt><dd id="detail-speaker"></dd></div>
         <div><dt><svg class="icon"><use href="#icon-building"/></svg> <span data-i18n="来源">来源</span></dt><dd id="detail-source"></dd></div>
       </dl>
       <div class="detail-actions">
+        <a class="button accent-button" id="detail-register" target="_blank" rel="noopener noreferrer" hidden><span id="detail-register-label">报名 ↗</span></a>
         <a class="button accent-button" id="detail-original" target="_blank" rel="noopener noreferrer"><svg class="icon"><use href="#icon-book"/></svg> <span data-i18n="查看原文 ↗">查看原文 ↗</span></a>
+        <a class="button subtle-button" id="detail-map" target="_blank" rel="noopener noreferrer" hidden><svg class="icon" aria-hidden="true"><use href="#icon-pin"/></svg><span data-i18n="校区地图 ↗">校区地图 ↗</span></a>
+        <button type="button" id="detail-share" class="button subtle-button" hidden><svg class="icon" aria-hidden="true"><use href="#icon-share"/></svg><span data-i18n="分享讲座">分享讲座</span></button>
         <button class="button subtle-button" id="detail-ics" type="button"><svg class="icon"><use href="#icon-download"/></svg> <span data-i18n="添加到日历">添加到日历</span></button>
         <button type="button" id="detail-bookmark" class="button subtle-button" aria-pressed="false"><svg class="icon"><use href="#icon-bookmark"/></svg><span data-i18n="收藏">收藏</span></button>
       </div>

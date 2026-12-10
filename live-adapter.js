@@ -42,6 +42,8 @@ window.convertLectureData = function (payload) {
       publishedAt: dateOnly(row.published_at), category: category(school), url: text(row.url), title,
       date: dateOnly(row.date), start: ambiguous ? null : times[0] || null, end: ambiguous ? null : times[1] || null,
       speaker: text(row.speaker), location: text(row.location), rawTime: time,
+      campus: text(row.campus), building: text(row.building), buildingEn: text(row.building_en),
+      registration: text(row.registration_url), registrationInNotice: row.registration_in_notice === true,
       image, poster: text(row.poster_url) || image, posterDigest: fields(row.poster_digest), en: fields(row.en),
     });
     counts.set(source, (counts.get(source) || 0) + 1);
