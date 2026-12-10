@@ -1,0 +1,179 @@
+name: Check public lecture availability
+
+"on":
+  schedule:
+    - cron: '18,48 * * * *'
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/check-lecture-availability.yml']
+
+permissions: {}
+
+concurrency:
+  group: lecture-availability
+  cancel-in-progress: false
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Check the primary and backup websites and feeds
+        run: |
+          python3 - <<'PY'
+          from concurrent.futures import ThreadPoolExecutor
+          from datetime import datetime, timedelta, timezone
+          from html.parser import HTMLParser
+          from http.client import HTTPException
+          import json
+          import os
+          from pathlib import Path
+          from time import sleep
+          from urllib.error import HTTPError, URLError
+          from urllib.parse import urljoin, urlsplit
+          from urllib.request import Request, urlopen
+
+          PRIMARY = 'https://chenjunxixixixi.github.io/yanyuan-lectures/'
+          MIRROR = 'https://yanyuan-lectures-mirror.onrender.com/'
+          APPROVED = 'https://raw.githubusercontent.com/chenjunxixixixi/yanyuan-lectures/mirror/'
+          FEEDS = ('recent-lectures.json', 'lectures.json')
+          ASSETS = {'app.js', 'live-adapter.js', 'data.js', 'styles.css'}
+          MAX_BYTES = 12 * 1024 * 1024
+          MAX_AGE = timedelta(hours=6)
+
+          def read(url):
+              request = Request(url, headers={
+                  'User-Agent': 'YanyuanPublicSiteHealth/1.0', 'Cache-Control': 'no-cache',
+              })
+              with urlopen(request, timeout=12) as response:
+                  if response.status != 200:
+                      raise ValueError(f'HTTP {response.status}')
+                  body = response.read(MAX_BYTES + 1)
+              if len(body) > MAX_BYTES:
+                  raise ValueError('response exceeded the probe size limit')
+              return body.decode('utf-8-sig')
+
+          class Homepage(HTMLParser):
+              def __init__(self):
+                  super().__init__()
+                  self.in_title = False
+                  self.title = ''
+                  self.assets = {}
+
+              def handle_starttag(self, tag, attrs):
+                  if tag == 'title':
+                      self.in_title = True
+                  attributes = dict(attrs)
+                  reference = attributes.get('src') if tag == 'script' else attributes.get('href') if tag == 'link' else None
+                  if reference:
+                      filename = urlsplit(reference).path.rsplit('/', 1)[-1]
+                      if filename in ASSETS:
+                          self.assets[filename] = reference
+
+              def handle_endtag(self, tag):
+                  if tag == 'title':
+                      self.in_title = False
+
+              def handle_data(self, value):
+                  if self.in_title:
+                      self.title += value
+
+          def verify_home(base):
+              markup = read(base)
+              page = Homepage()
+              page.feed(markup)
+              if '燕园讲坛' not in page.title and 'Yanyuan Lectures' not in page.title:
+                  raise ValueError('homepage title does not identify Yanyuan Lectures')
+              if ASSETS - page.assets.keys():
+                  raise ValueError('homepage omits required JavaScript or CSS')
+              urls = [urljoin(base, path) for path in page.assets.values()]
+              if any(not url.startswith(base) for url in urls):
+                  raise ValueError('homepage references assets outside its public site path')
+              with ThreadPoolExecutor(max_workers=4) as workers:
+                  for body in workers.map(read, urls):
+                      if not body.strip() or body.lstrip().startswith('<'):
+                          raise ValueError('homepage asset is empty or returned HTML')
+              return markup
+
+          def timestamp(value, now):
+              try:
+                  parsed = datetime.fromisoformat(value)
+              except (TypeError, ValueError):
+                  return None
+              return parsed if parsed.utcoffset() is not None and parsed <= now + timedelta(minutes=10) else None
+
+          def verify_feed(raw, now):
+              payload = json.loads(raw)
+              if not isinstance(payload, dict):
+                  raise ValueError('feed is not a JSON object')
+              lectures, sources = payload.get('lectures'), payload.get('sources')
+              if not isinstance(lectures, list) or not lectures or not all(
+                  isinstance(row, dict) and isinstance(row.get('id'), str) and row['id'].strip()
+                  and isinstance(row.get('title'), str) and row['title'].strip() for row in lectures
+              ):
+                  raise ValueError('feed contains no valid catalog')
+              if not isinstance(sources, list) or not sources or not all(isinstance(row, dict) for row in sources):
+                  raise ValueError('feed contains no valid source list')
+              updated = timestamp(payload.get('updated_at'), now)
+              if updated is None:
+                  raise ValueError('feed update timestamp is invalid')
+              polls = (timestamp(row.get('attempted_at'), now) for row in sources if row.get('status') == 'ok')
+              return payload, max([updated, *(poll for poll in polls if poll is not None)])
+
+          def verify_feeds(base, now):
+              with ThreadPoolExecutor(max_workers=2) as workers:
+                  # Both requests use the same cache buster to avoid comparing two cached releases.
+                  urls = (urljoin(base, f'{path}?health={int(now.timestamp())}') for path in FEEDS)
+                  files = workers.map(read, urls)
+                  (recent, recent_at), (full, full_at) = (verify_feed(body, now) for body in files)
+              full_ids = {row['id'] for row in full['lectures']}
+              if (recent.get('recent') is not True or full.get('recent') is True
+                      or recent.get('total') != len(full['lectures']) or len(full_ids) != len(full['lectures'])
+                      or recent['updated_at'] != full['updated_at']
+                      or not {row['id'] for row in recent['lectures']} <= full_ids):
+                  raise ValueError('recent and full feeds do not describe the same release')
+              return len(recent['lectures']), len(full_ids), min(recent_at, full_at)
+
+          def confirm(base, now):
+              markup = verify_home(base)
+              recent, total, fresh = verify_feeds(base, now)
+              if now - fresh <= MAX_AGE:
+                  return f'{recent} recent, {total} total, last successful update {fresh.isoformat()}'
+              if base == MIRROR and APPROVED in markup:
+                  recent, total, fresh = verify_feeds(APPROVED, now)
+                  if now - fresh <= MAX_AGE:
+                      return f'{recent} recent, {total} total via approved upstream, last successful update {fresh.isoformat()}'
+              raise ValueError('the latest snapshot and successful source check are more than six hours old')
+
+          def check(pair):
+              label, url = pair
+              for delay in (0, 10, 20):
+                  if delay:
+                      sleep(delay)
+                  try:
+                      return label, confirm(url, datetime.now(timezone.utc)), True
+                  except (HTTPError, URLError, HTTPException, OSError, ValueError) as error:
+                      # Endpoint text comes from public responses and is never sent as a workflow command.
+                      reason = str(error).replace('\r', ' ').replace('\n', ' ')[:180]
+                      print(f'{label} probe failed: {reason}', flush=True)
+              return label, reason, False
+
+          def main():
+              sites = [('GitHub Pages primary', PRIMARY), ('Render backup', MIRROR)]
+              with ThreadPoolExecutor(max_workers=2) as workers:
+                  outcomes = list(workers.map(check, sites))
+              lines = ['## Yanyuan Lectures availability', '']
+              for label, message, passed in outcomes:
+                  state = 'Passed' if passed else 'Failed after three attempts'
+                  line = f'- **{label}** · {state} · {message}'
+                  lines.append(line)
+                  print(line)
+              summary = os.getenv('GITHUB_STEP_SUMMARY')
+              if summary:
+                  Path(summary).write_text('\n'.join(lines) + '\n', encoding='utf-8')
+              return 0 if all(passed for _, _, passed in outcomes) else 1
+
+          if __name__ == '__main__':
+              raise SystemExit(main())
+          PY
