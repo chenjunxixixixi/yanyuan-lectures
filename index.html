@@ -7,11 +7,11 @@
   <meta name="description" content="燕园讲坛聚合北京大学院系公开讲座、论坛和学术报告，支持学科检索、日历和收藏。" data-i18n-content="燕园讲坛聚合北京大学院系公开讲座、论坛和学术报告，支持学科检索、日历和收藏。">
   <title>燕园讲坛 · 北京大学讲座索引</title>
   <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="styles.css?v=096f01d18320">
+  <link rel="stylesheet" href="styles.css?v=69d71c531e4d">
   <script>window.YANYUAN_HOSTED=true;window.YANYUAN_SCHEDULED=true;window.YANYUAN_DATA_URL="./lectures.json";window.YANYUAN_RECENT_URL="./recent-lectures.json";if (location.hostname === "yanyuan-lectures-mirror.onrender.com") window.YANYUAN_MIRROR_FEED="https://raw.githubusercontent.com/chenjunxixixixi/yanyuan-lectures/mirror/";</script>
   <script src="data.js?v=c033fe4dbc3d" defer></script>
   <script src="live-adapter.js?v=75bfe915b91b" defer></script>
-  <script src="app.js?v=a29d3afc5a95" defer></script>
+  <script src="app.js?v=90f9bfd938b2" defer></script>
 </head>
 <body id="top">
   <svg class="symbols" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
@@ -58,6 +58,8 @@
         <img class="hero-image" src="assets/yanyuan-dawn.webp" width="1920" height="985" alt="冬日朝霞下的未名湖与博雅塔" data-i18n-alt="冬日朝霞下的未名湖与博雅塔" fetchpriority="high">
       </picture>
       <div class="hero-shade"></div>
+      <div class="hero-grid" aria-hidden="true"></div>
+      <div class="hero-frame" aria-hidden="true"></div>
       <div class="shell hero-inner">
         <div class="hero-copy">
           <p class="hero-kicker"><span></span> <span data-i18n="北京大学 · 校园讲座指南">北京大学 · 校园讲座指南</span></p>
@@ -68,11 +70,20 @@
             <a class="button glass-button" href="#lectures" data-view="calendar"><svg class="icon"><use href="#icon-calendar"/></svg> <span data-i18n="查看日历">查看日历</span></a>
           </div>
         </div>
-        <dl class="hero-stats" aria-label="讲座统计" data-i18n-aria-label="讲座统计">
-          <div><dt data-i18n="已收录">已收录</dt><dd id="stat-total">—</dd></div>
-          <div><dt data-i18n="待开始">待开始</dt><dd id="stat-upcoming">—</dd></div>
-          <div><dt data-i18n="公告来源">公告来源</dt><dd id="stat-sources">—</dd></div>
-        </dl>
+        <div class="hero-overview">
+          <section class="hero-agenda" aria-labelledby="hero-week-title">
+            <div class="hero-agenda-head">
+              <h2 id="hero-week-title"><svg class="icon" aria-hidden="true"><use href="#icon-calendar"/></svg><span data-i18n="未来七天">未来七天</span></h2>
+              <span id="hero-week-range"></span>
+            </div>
+            <div id="hero-week" class="hero-week"></div>
+          </section>
+          <dl class="hero-stats" aria-label="讲座统计" data-i18n-aria-label="讲座统计">
+            <div><dt data-i18n="已收录">已收录</dt><dd id="stat-total">—</dd></div>
+            <div><dt data-i18n="待开始">待开始</dt><dd id="stat-upcoming">—</dd></div>
+            <div><dt data-i18n="公告来源">公告来源</dt><dd id="stat-sources">—</dd></div>
+          </dl>
+        </div>
       </div>
     </section>
 

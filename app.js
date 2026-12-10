@@ -20,6 +20,7 @@ const english = {
   "按学科、日期和地点查找。": "Search by subject, date or venue.",
   "浏览讲座": "Browse lectures",
   "查看日历": "View calendar",
+  "未来七天": "Next 7 days",
   "讲座统计": "Lecture statistics",
   "已收录": "Notices",
   "待开始": "Upcoming",
@@ -340,6 +341,8 @@ const bookmarkKey = "yanyuan-lectures.saved.v1";
 const pageSize = 6;
 const lectureGrid = byId("lecture-grid");
 const calendar = byId("calendar-days");
+const heroWeek = byId("hero-week");
+const heroWeekRange = byId("hero-week-range");
 const dialog = byId("lecture-dialog");
 const searchInput = byId("lecture-search");
 const period = byId("lecture-period");
@@ -653,6 +656,62 @@ function matchesSearch(event, tokens) {
   return tokens.every((token) => lookup.includes(token));
 }
 
+function noticeCountLabel(count) {
+  return isEnglish() ? ", " + count + (count === 1 ? " notice" : " notices") : "，" + count + " 条公告";
+}
+
+let heroWeekRevision;
+function renderHeroWeek(today) {
+  if (!heroWeek || !heroWeekRange) return;
+  const start = Date.parse(today + "T00:00:00Z");
+  const week = Array.from({length: 7}, (_, offset) => new Date(start + offset * 86400000));
+  const dates = week.map((day) => day.toISOString().slice(0, 10));
+  const counts = new Map(dates.map((date) => [date, 0]));
+  for (const event of events) {
+    if (counts.has(event.date)) counts.set(event.date, counts.get(event.date) + 1);
+  }
+  const available = Boolean(events.length);
+  const selected = state.view === "calendar" ? state.day : "";
+  const revision = [today, language, available, selected, ...counts.values()].join("|");
+  if (revision === heroWeekRevision) return;
+  heroWeekRevision = revision;
+  const focusedDay = heroWeek.contains(document.activeElement) ? document.activeElement.dataset.day : "";
+  heroWeekRange.textContent = briefDate(dates[0]) + " – " + briefDate(dates[6]);
+  const buttons = dates.map((date, offset) => {
+    const button = make("button", "hero-week-day");
+    const weekday = weekdayLabels[language][(week[offset].getUTCDay() + 6) % 7];
+    const count = counts.get(date);
+    button.type = "button";
+    button.dataset.day = date;
+    if (count > 0) button.dataset.hasNotices = "true";
+    if (date === today) button.setAttribute("aria-current", "date");
+    button.setAttribute("aria-pressed", String(date === selected));
+    button.setAttribute("aria-label", dateFormat.format(timeAt(date, "00:00")) + (available ? noticeCountLabel(count) : ""));
+    button.append(
+      make("span", "hero-week-weekday", isEnglish() ? weekday : "周" + weekday),
+      make("span", "hero-week-date", String(week[offset].getUTCDate())),
+      make("span", "hero-week-count", available ? String(count) : "–"),
+    );
+    button.addEventListener("click", () => {
+      state.view = "calendar";
+      state.month = date.slice(0, 7);
+      state.day = date;
+      state.school = "";
+      state.subject = "all";
+      searchInput.value = "";
+      byId("school-filter").value = "";
+      resetResultsPage();
+      render();
+      const lectures = byId("lectures");
+      lectures.focus({preventScroll: true});
+      lectures.scrollIntoView({block: "start"});
+    });
+    return button;
+  });
+  heroWeek.replaceChildren(...buttons);
+  if (focusedDay) buttons.find((button) => button.dataset.day === focusedDay)?.focus({preventScroll: true});
+}
+
 function renderCalendar(matching, today) {
   const [year, month] = state.month.split("-").map(Number);
   const firstWeekday = (new Date(Date.UTC(year, month - 1, 1)).getUTCDay() + 6) % 7;
@@ -671,7 +730,7 @@ function renderCalendar(matching, today) {
     button.dataset.day = date;
     button.setAttribute("aria-pressed", String(state.day === date));
     const count = numberOfEvents.get(date) || 0;
-    button.setAttribute("aria-label", dateFormat.format(timeAt(date, "00:00")) + (isEnglish() ? ", " + count + " notices" : "，" + count + " 条公告"));
+    button.setAttribute("aria-label", dateFormat.format(timeAt(date, "00:00")) + noticeCountLabel(count));
     if (count) button.append(make("span", "calendar-count", isEnglish() ? String(count) : count + " 条"));
     if (date === today) button.setAttribute("aria-current", "date");
     buttons.push(button);
@@ -771,6 +830,7 @@ function render() {
 
   renderControls();
   renderCounts(statuses);
+  renderHeroWeek(today);
   renderEmpty(loadingArchive ? Math.max(1, results.length) : results.length, tokens);
   const labels = [];
   if (state.day && state.view === "calendar") labels.push(briefDate(state.day));
