@@ -12,6 +12,8 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 10
     permissions: {contents: read, pages: write, id-token: write}
+    outputs:
+      verified: ${{ steps.verify.outcome }}
     environment:
       name: github-pages
       url: ${{ steps.publish.outputs.page_url || steps.publish_retry.outputs.page_url }}
@@ -122,11 +124,17 @@ jobs:
               if f'="{name}?v={revision}"' not in html:
                   raise ValueError(f'Homepage does not reference the published {name}')
           feed = json.loads(Path('lectures.json').read_bytes())
+          recent = json.loads(Path('recent-lectures.json').read_bytes())
           _, assignment, payload = Path('data.js').read_text(encoding='utf-8').partition('window.LECTURE_DATA=')
-          if not assignment or not payload.endswith(';') or json.loads(payload[:-1]) != feed:
-              raise ValueError('The embedded lecture snapshot differs from the public feed')
-          if not Path('assets/yanyuan-dawn.webp').stat().st_size:
-              raise ValueError('Missing or empty homepage photograph')
+          if not assignment or not payload.endswith(';') or json.loads(payload[:-1]) != recent:
+              raise ValueError('The embedded lecture snapshot differs from the recent feed')
+          archived = {row['id']: row for row in feed['lectures']}
+          if (recent['total'] != len(feed['lectures']) or recent['updated_at'] != feed['updated_at']
+                  or not recent['lectures'] or any(archived.get(row['id']) != row for row in recent['lectures'])):
+              raise ValueError('The recent and full lecture catalogs are inconsistent')
+          for photo in ('assets/yanyuan-dawn.webp', 'assets/yanyuan-dawn-mobile.webp'):
+              if photo not in html or not Path(photo).stat().st_size:
+                  raise ValueError(f'Missing or empty homepage photograph: {photo}')
           PY
       - uses: actions/upload-pages-artifact@v4
         with: {path: site/public}
@@ -153,3 +161,56 @@ jobs:
         with:
           path: .lecture-cache/translations-en.json
           key: lecture-english-v1-${{ github.run_id }}-${{ github.run_attempt }}
+
+  mirror:
+    name: Sync verified Render mirror
+    needs: publish
+    if: ${{ !cancelled() && needs.publish.outputs.verified == 'success' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/download-artifact@v8
+        with:
+          name: github-pages
+          path: ${{ runner.temp }}/mirror-artifact
+      - name: Update the public mirror branch
+        id: mirror
+        run: |
+          set -euo pipefail
+          repo="$GITHUB_WORKSPACE/.git"
+          public="$RUNNER_TEMP/mirror-public"
+          mkdir -p "$public"
+          tar -xf "$RUNNER_TEMP/mirror-artifact/artifact.tar" -C "$public"
+          test -s "$public/index.html"
+          test -s "$public/lectures.json"
+          test -s "$public/recent-lectures.json"
+
+          export GIT_INDEX_FILE="$RUNNER_TEMP/mirror-index"
+          git -C "$public" --git-dir="$repo" --work-tree="$public" add --all
+          tree=$(git -C "$public" --git-dir="$repo" write-tree)
+          branch=refs/heads/mirror
+          parent=()
+          if [[ -n "$(git ls-remote origin "$branch")" ]]; then
+            git fetch --depth=1 origin "$branch"
+            previous=$(git rev-parse FETCH_HEAD)
+            if [[ "$tree" == "$(git rev-parse "$previous^{tree}")" ]]; then
+              echo "Mirror already has this build."
+              exit 0
+            fi
+            parent=(-p "$previous")
+          fi
+          commit=$(git -c user.name=github-actions -c user.email=41898282+github-actions[bot]@users.noreply.github.com \
+            commit-tree "$tree" "${parent[@]}" -m "Publish validated lecture snapshot")
+          git push origin "$commit:$branch"
+          echo "changed=true" >> "$GITHUB_OUTPUT"
+      - name: Request a Render deploy when configured
+        if: steps.mirror.outputs.changed == 'true'
+        env:
+          DEPLOY_HOOK: ${{ secrets.RENDER_MIRROR_DEPLOY_HOOK }}
+        run: |
+          if [[ -n "$DEPLOY_HOOK" ]]; then
+            curl --fail --silent --output /dev/null --retry 3 --retry-all-errors --max-time 20 -X POST "$DEPLOY_HOOK"
+          fi
