@@ -1071,6 +1071,7 @@ let serverVersion;
 const onlineMode = Boolean(window.YANYUAN_HOSTED);
 const scheduledMode = Boolean(window.YANYUAN_SCHEDULED);
 const archiveMode = Boolean(window.YANYUAN_RECENT_URL);
+const mirrorFeed = window.YANYUAN_MIRROR_FEED;
 let onlineRevision = "";
 let polling = false;
 let archiveFailed = false;
@@ -1092,6 +1093,21 @@ async function fetchSnapshot(url, options, archive) {
   if (!snapshot.updatedAt || !snapshot.events.length || !snapshot.sources.length || (archive && snapshot.recent)) throw Error();
   return { snapshot, nextRevision: response.headers.get("ETag") || "", sourcesOnline: Array.isArray(payload.online_sources) && payload.online_sources.length > 0 };
 }
+
+async function fetchMirrorSnapshot(url, archive) {
+  const controller = new AbortController();
+  const deadline = setTimeout(() => controller.abort(), 5000);
+  try {
+    const upstream = new URL(url.replace(/^\.\//, ""), mirrorFeed);
+    const result = await fetchSnapshot(upstream.href, {cache: "no-cache", signal: controller.signal}, archive);
+    return result && Date.parse(result.snapshot.updatedAt) >= (Date.parse(version) || 0) ? result : null;
+  } catch {
+    return null;
+  } finally {
+    clearTimeout(deadline);
+  }
+}
+
 function renderLiveState() {
   const onlineError = events.length ? "更新服务暂不可用，正在显示已有公告" : "暂时无法加载讲座，请重试";
   const labels = {
@@ -1130,9 +1146,11 @@ async function pollLive(force = false, archive = false) {
     const fullUrl = window.YANYUAN_DATA_URL || "/api/data";
     const headers = onlineMode && onlineRevision && !force && !archive ? {"If-None-Match": onlineRevision} : {};
     const options = {cache: "no-store", headers, signal: controller.signal};
+    const url = useRecent ? window.YANYUAN_RECENT_URL : fullUrl;
     let result;
     try {
-      result = await fetchSnapshot(useRecent ? window.YANYUAN_RECENT_URL : fullUrl, options, !useRecent);
+      if (mirrorFeed) result = await fetchMirrorSnapshot(url, !useRecent);
+      if (!result) result = await fetchSnapshot(url, options, !useRecent);
     } catch (error) {
       if (!useRecent || events.length || controller.signal.aborted) throw error;
       result = await fetchSnapshot(fullUrl, {...options, headers: {}}, true);
