@@ -22,6 +22,7 @@ jobs:
       - uses: actions/setup-python@v6
         with: {python-version: '3.12'}
       - uses: actions/cache/restore@v5
+        continue-on-error: true
         with:
           path: site/data/lectures.json
           key: lecture-v1-${{ github.run_id }}-${{ github.run_attempt }}
@@ -30,8 +31,36 @@ jobs:
         run: |
           if [ -f site/data/lectures.json ]; then cp site/data/lectures.json saved.json; fi
           python -m zipfile -e site-source.zip site
-          if [ -f saved.json ]; then mv saved.json site/data/lectures.json; fi
+      - name: Select a valid lecture snapshot
+        working-directory: site
+        run: |
+          python - <<'PY'
+          import json
+          from datetime import datetime
+          from pathlib import Path
+
+          from build_pages import validate_snapshot
+
+          bundled = Path('data/lectures.json')
+          seed = validate_snapshot(json.loads(bundled.read_bytes()))
+          cache = Path('../saved.json')
+          if cache.exists():
+              try:
+                  restored = json.loads(cache.read_bytes())
+                  usable = validate_snapshot(restored)
+                  if datetime.fromisoformat(restored['updated_at']) < datetime.fromisoformat(seed['updated_at']):
+                      raise ValueError('cached snapshot is older than the bundled snapshot')
+                  if len(usable['lectures']) < len(seed['lectures']):
+                      raise ValueError('cached snapshot contains fewer lectures than the bundled snapshot')
+                  if len(usable['lectures']) != len(restored['lectures']) or len(usable['sources']) != len(restored['sources']):
+                      raise ValueError('cached snapshot contains invalid entries')
+              except (OSError, ValueError) as error:
+                  print(f'::warning::Using the bundled lecture snapshot ({error})')
+              else:
+                  cache.replace(bundled)
+          PY
       - uses: actions/cache/restore@v5
+        continue-on-error: true
         with:
           path: .lecture-cache/translations-en.json
           key: lecture-english-v1-${{ github.run_id }}-${{ github.run_attempt }}
@@ -52,9 +81,15 @@ jobs:
           seed = Path('site/data/translations-en.json')
           cached = Path('.lecture-cache/translations-en.json')
           if cached.exists():
-              combined = json.loads(cached.read_bytes())
-              combined.update(json.loads(seed.read_bytes()))
-              seed.write_text(json.dumps(combined, ensure_ascii=False), encoding='utf-8')
+              try:
+                  combined = json.loads(cached.read_bytes())
+                  if not isinstance(combined, dict) or any(not isinstance(value, str) for value in combined.values()):
+                      raise ValueError('invalid English translation cache')
+              except (OSError, ValueError) as error:
+                  print(f'::warning::Using bundled English translations ({error})')
+              else:
+                  combined.update(json.loads(seed.read_bytes()))
+                  seed.write_text(json.dumps(combined, ensure_ascii=False), encoding='utf-8')
           PY
       - name: Translate new public lecture details
         id: translate
@@ -68,6 +103,31 @@ jobs:
       - name: Build site
         working-directory: site
         run: python -X utf8 build_pages.py
+      - name: Verify public files before deploy
+        id: verify
+        working-directory: site/public
+        run: |
+          node --check app.js
+          node --check live-adapter.js
+          node --check data.js
+          node ../test_resilience.cjs .
+          python - <<'PY'
+          import json
+          from hashlib import sha256
+          from pathlib import Path
+
+          html = Path('index.html').read_text(encoding='utf-8')
+          for name in ('app.js', 'live-adapter.js', 'data.js', 'styles.css'):
+              revision = sha256(Path(name).read_bytes()).hexdigest()[:12]
+              if f'="{name}?v={revision}"' not in html:
+                  raise ValueError(f'Homepage does not reference the published {name}')
+          feed = json.loads(Path('lectures.json').read_bytes())
+          _, assignment, payload = Path('data.js').read_text(encoding='utf-8').partition('window.LECTURE_DATA=')
+          if not assignment or not payload.endswith(';') or json.loads(payload[:-1]) != feed:
+              raise ValueError('The embedded lecture snapshot differs from the public feed')
+          if not Path('assets/yanyuan-dawn.webp').stat().st_size:
+              raise ValueError('Missing or empty homepage photograph')
+          PY
       - uses: actions/upload-pages-artifact@v4
         with: {path: site/public}
       - uses: actions/deploy-pages@v4
@@ -82,11 +142,14 @@ jobs:
         if: steps.publish.outcome == 'failure'
         with: {timeout: 180000}
       - uses: actions/cache/save@v5
+        if: ${{ !cancelled() && steps.verify.outcome == 'success' }}
+        continue-on-error: true
         with:
           path: site/data/lectures.json
           key: lecture-v1-${{ github.run_id }}-${{ github.run_attempt }}
       - uses: actions/cache/save@v5
-        if: steps.translate.outcome == 'success'
+        if: ${{ !cancelled() && steps.verify.outcome == 'success' && steps.translate.outcome == 'success' }}
+        continue-on-error: true
         with:
           path: .lecture-cache/translations-en.json
           key: lecture-english-v1-${{ github.run_id }}-${{ github.run_attempt }}
