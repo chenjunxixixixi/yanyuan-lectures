@@ -14,6 +14,16 @@ const english = {
   "数据来源": "Sources",
   "我的收藏": "Saved lectures",
   "冬日朝霞下的未名湖与博雅塔": "Weiming Lake and Boya Tower at dawn in winter",
+  "首页风景": "Campus photos",
+  "上一张风景": "Previous campus photo",
+  "下一张风景": "Next campus photo",
+  "未名湖晨光": "Weiming Lake at Dawn",
+  "北京大学西门": "Peking University West Gate",
+  "朗润园石桥": "Langrun Garden Stone Bridge",
+  "未名湖秋色": "Autumn at Weiming Lake",
+  "阳光下的北京大学西门": "Peking University's West Gate in the sun",
+  "树荫下的朗润园石桥": "The stone bridge shaded by trees in Langrun Garden",
+  "金色树影倒映在未名湖中": "Golden trees reflected in Weiming Lake",
   "北京大学 · 校园讲座指南": "Peking University Campus Lecture Guide",
   "燕园": "Yanyuan",
   "讲坛": "Lectures",
@@ -319,6 +329,62 @@ function applyInterfaceLanguage() {
 }
 
 const byId = (id) => document.getElementById(id);
+const motionPreference = window.matchMedia("(prefers-reduced-motion: reduce)");
+
+function setupHeroGallery() {
+  const photos = byId("hero-photos");
+  const captions = byId("hero-photo-caption");
+  let active = photos.querySelector("picture");
+  const options = [active.cloneNode(true), ...byId("hero-photo-options").content.querySelectorAll("picture")];
+  let pending;
+  let position = 0;
+
+  async function changePhoto(direction) {
+    position = (position + direction + options.length) % options.length;
+    pending?.remove();
+    if (options[position].dataset.caption === active.dataset.caption) return;
+
+    const next = options[position].cloneNode(true);
+    const image = next.querySelector("img");
+    image.removeAttribute("fetchpriority");
+    next.classList.add("is-loading");
+    next.setAttribute("aria-hidden", "true");
+    pending = next;
+    photos.append(next);
+    try {
+      await image.decode();
+    } catch {
+      next.remove();
+      return;
+    }
+    if (!next.isConnected) return;
+
+    image.alt = t(image.dataset.i18nAlt);
+    captions.dataset.i18n = next.dataset.caption;
+    captions.textContent = t(captions.dataset.i18n);
+    const previous = active;
+    active = next;
+    pending = null;
+    previous.setAttribute("aria-hidden", "true");
+    next.removeAttribute("aria-hidden");
+    next.classList.remove("is-loading");
+    if (motionPreference.matches || !next.animate) {
+      previous.remove();
+      return;
+    }
+    const fade = next.animate([{ opacity: 0 }, { opacity: 1 }], {
+      duration: 460, easing: "ease-out",
+    });
+    fade.finished.then(() => previous.remove(), () => previous.remove());
+  }
+
+  byId("hero-photo-prev").addEventListener("click", () => changePhoto(-1));
+  byId("hero-photo-next").addEventListener("click", () => changePhoto(1));
+  byId("hero-gallery").hidden = false;
+}
+
+setupHeroGallery();
+
 let data = window.YANYUAN_DATA || { updatedAt: null, events: [], sources: [] };
 let events = data.events;
 const sources = new Map(data.sources.map((source) => [source.id, source]));
@@ -514,10 +580,6 @@ function campusPicker() {
 
 function showCover(visual, event, poster, getCampusPhoto, lazy = true) {
   visual.querySelector(".notice-cover")?.remove();
-  const pattern = coverPattern(event.id);
-  visual.style.setProperty("--cover-x", (45 + pattern % 51) + "%");
-  visual.style.setProperty("--cover-y", (22 + (pattern >>> 7) % 66) + "%");
-  visual.style.setProperty("--cover-angle", (100 + (pattern >>> 14) % 87) + "deg");
   const insertCover = (source, isCampus) => {
     if (!source) return;
     const image = make("img", "notice-cover");
@@ -1226,6 +1288,7 @@ byId('school-filter').addEventListener('change',e=>{
   state.school=e.target.value;state.subject='all';state.day='';resetResultsPage();
   renderSubjects();render();
 });
+let languageMotion = [];
 byId("language-toggle").addEventListener("click", () => {
   language = isEnglish() ? "zh-CN" : "en";
   try { localStorage.setItem(languageKey, language); } catch { /* Session-only preference. */ }
@@ -1238,6 +1301,13 @@ byId("language-toggle").addEventListener("click", () => {
   if (activeEvent) renderDetail(activeEvent);
   byId("toast").hidden = true;
   renderLiveState();
+  languageMotion.forEach((animation) => animation.cancel());
+  if (motionPreference.matches) return;
+  const surfaces = document.querySelectorAll(".hero-copy, .hero-overview, #hero-photo-caption, .explorer, #sources, .site-footer, .header-nav");
+  languageMotion = Array.from(surfaces, (surface) => surface.animate?.([
+    { opacity: 0.55, transform: "translateY(5px)" },
+    { opacity: 1, transform: "translateY(0)" },
+  ], { duration: 330, easing: "cubic-bezier(.2,.65,.3,1)", id: "language-change" })).filter(Boolean);
 });
 
 function applyLive(snapshot){

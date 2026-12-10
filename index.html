@@ -26,12 +26,12 @@
     })();
   </script>
   <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="styles.css?v=28ca4d6aa8c3">
+  <link rel="stylesheet" href="styles.css?v=89c9678777aa">
   <noscript><style>.header-actions,.hero-overview,.explorer-tools,.browse-panel,.results-bar,a[data-view="calendar"]{display:none}</style></noscript>
   <script>window.YANYUAN_HOSTED=true;window.YANYUAN_SCHEDULED=true;window.YANYUAN_DATA_URL="./lectures.json";window.YANYUAN_RECENT_URL="./recent-lectures.json";if (location.hostname === "yanyuan-lectures-mirror.onrender.com") window.YANYUAN_MIRROR_FEED="https://raw.githubusercontent.com/chenjunxixixixi/yanyuan-lectures/mirror/";</script>
   <script src="data.js?v=c1742ce0462e" defer></script>
   <script src="live-adapter.js?v=d362e0a6e3b5" defer></script>
-  <script src="app.js?v=b02d3a1b525f" defer></script>
+  <script src="app.js?v=ad19fe309b94" defer></script>
 </head>
 <body id="top">
   <svg class="symbols" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
@@ -45,6 +45,8 @@
     <symbol id="icon-user" viewBox="0 0 24 24"><circle cx="12" cy="8" r="3.5"/><path d="M5 20v-2a4 4 0 0 1 4-4h6a4 4 0 0 1 4 4v2"/></symbol>
     <symbol id="icon-building" viewBox="0 0 24 24"><path d="M3 10h18L12 4zM4 20h16M3 17h18M7 10v7m5-7v7m5-7v7"/></symbol>
     <symbol id="icon-chevron" viewBox="0 0 24 24"><path d="m7 10 5 5 5-5"/></symbol>
+    <symbol id="icon-angle-left" viewBox="0 0 24 24"><path d="m15 6-6 6 6 6"/></symbol>
+    <symbol id="icon-angle-right" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></symbol>
     <symbol id="icon-close" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></symbol>
     <symbol id="icon-layers" viewBox="0 0 24 24"><path d="m12 3 9 5-9 5-9-5zm9 9-9 5-9-5m18 4-9 5-9-5"/></symbol>
     <symbol id="icon-download" viewBox="0 0 24 24"><path d="M12 3v12m-4-4 4 4 4-4M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></symbol>
@@ -74,12 +76,24 @@
 
   <main>
     <section class="hero" aria-labelledby="hero-title">
-      <picture>
-        <source media="(max-width: 43.5rem)" srcset="assets/yanyuan-dawn-mobile.webp">
-        <img class="hero-image" src="assets/yanyuan-dawn.webp" width="1920" height="985" alt="冬日朝霞下的未名湖与博雅塔" data-i18n-alt="冬日朝霞下的未名湖与博雅塔" fetchpriority="high">
-      </picture>
+      <div id="hero-photos" class="hero-photos">
+        <picture class="hero-photo hero-photo-dawn" data-caption="未名湖晨光">
+          <source media="(max-width: 43.5rem)" srcset="assets/yanyuan-dawn-mobile.webp">
+          <img class="hero-image" src="assets/yanyuan-dawn.webp" width="1920" height="985" alt="冬日朝霞下的未名湖与博雅塔" data-i18n-alt="冬日朝霞下的未名湖与博雅塔" fetchpriority="high">
+        </picture>
+      </div>
+      <template id="hero-photo-options">
+        <picture class="hero-photo hero-photo-gate" data-caption="北京大学西门">
+          <img class="hero-image" src="assets/campus-west-gate.webp" width="900" height="504" alt="阳光下的北京大学西门" data-i18n-alt="阳光下的北京大学西门">
+        </picture>
+        <picture class="hero-photo hero-photo-bridge" data-caption="朗润园石桥">
+          <img class="hero-image" src="assets/campus-langrun-bridge.webp" width="900" height="504" alt="树荫下的朗润园石桥" data-i18n-alt="树荫下的朗润园石桥">
+        </picture>
+        <picture class="hero-photo hero-photo-autumn" data-caption="未名湖秋色">
+          <img class="hero-image" src="assets/campus-weiming-autumn.webp" width="900" height="504" alt="金色树影倒映在未名湖中" data-i18n-alt="金色树影倒映在未名湖中">
+        </picture>
+      </template>
       <div class="hero-shade"></div>
-      <div class="hero-grid" aria-hidden="true"></div>
       <div class="hero-frame" aria-hidden="true"></div>
       <div class="shell hero-inner">
         <div class="hero-copy">
@@ -104,6 +118,11 @@
             <div><dt data-i18n="待开始">待开始</dt><dd id="stat-upcoming">—</dd></div>
             <div><dt data-i18n="公告来源">公告来源</dt><dd id="stat-sources">—</dd></div>
           </dl>
+        </div>
+        <div id="hero-gallery" class="hero-gallery" role="group" aria-label="首页风景" data-i18n-aria-label="首页风景" hidden>
+          <button id="hero-photo-prev" type="button" aria-label="上一张风景" data-i18n-aria-label="上一张风景"><svg class="icon" aria-hidden="true"><use href="#icon-angle-left"/></svg></button>
+          <span id="hero-photo-caption" aria-live="polite" data-i18n="未名湖晨光">未名湖晨光</span>
+          <button id="hero-photo-next" type="button" aria-label="下一张风景" data-i18n-aria-label="下一张风景"><svg class="icon" aria-hidden="true"><use href="#icon-angle-right"/></svg></button>
         </div>
       </div>
     </section>
