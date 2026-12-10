@@ -1,0 +1,253 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#191216">
+  <meta name="description" content="燕园讲坛聚合北京大学院系公开讲座、论坛和学术报告，支持学科检索、日历和收藏。" data-i18n-content="燕园讲坛聚合北京大学院系公开讲座、论坛和学术报告，支持学科检索、日历和收藏。">
+  <title>燕园讲坛 · 北京大学讲座索引</title>
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="styles.css?v=096f01d18320">
+  <script>window.YANYUAN_HOSTED=true;window.YANYUAN_SCHEDULED=true;window.YANYUAN_DATA_URL="./lectures.json";window.YANYUAN_RECENT_URL="./recent-lectures.json";</script>
+  <script src="data.js?v=d5d2c15272cb" defer></script>
+  <script src="live-adapter.js?v=75bfe915b91b" defer></script>
+  <script src="app.js?v=5c23135c4d5d" defer></script>
+</head>
+<body id="top">
+  <svg class="symbols" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <symbol id="icon-book" viewBox="0 0 24 24"><path d="M3 4.8a1 1 0 0 1 1-1h3.3c2 0 3.7.8 4.7 2.3 1-1.5 2.7-2.3 4.7-2.3H20a1 1 0 0 1 1 1V18a1 1 0 0 1-1 1h-3.4a5.6 5.6 0 0 0-4.6 2.1A5.6 5.6 0 0 0 7.4 19H4a1 1 0 0 1-1-1zM12 6.1v14.8M6.5 8.5H8m-1.5 4H8m8-4h1.5M16 12.5h1.5"/></symbol>
+    <symbol id="icon-browse" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1.4"/><rect x="14" y="3" width="7" height="7" rx="1.4"/><rect x="3" y="14" width="7" height="7" rx="1.4"/><rect x="14" y="14" width="7" height="7" rx="1.4"/></symbol>
+    <symbol id="icon-calendar" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18m-12 4h.01m3 0h.01m3 0h.01m-6 3h.01m3 0h.01"/></symbol>
+    <symbol id="icon-search" viewBox="0 0 24 24"><circle cx="10.8" cy="10.8" r="6.5"/><path d="m16 16 4 4"/></symbol>
+    <symbol id="icon-bookmark" viewBox="0 0 24 24"><path d="M6 5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v16l-6-4-6 4z"/></symbol>
+    <symbol id="icon-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5v5l3 1.7"/></symbol>
+    <symbol id="icon-pin" viewBox="0 0 24 24"><path d="M19 10c0 5-7 10-7 10S5 15 5 10a7 7 0 1 1 14 0z"/><circle cx="12" cy="10" r="2.3"/></symbol>
+    <symbol id="icon-user" viewBox="0 0 24 24"><circle cx="12" cy="8" r="3.5"/><path d="M5 20v-2a4 4 0 0 1 4-4h6a4 4 0 0 1 4 4v2"/></symbol>
+    <symbol id="icon-building" viewBox="0 0 24 24"><path d="M3 10h18L12 4zM4 20h16M3 17h18M7 10v7m5-7v7m5-7v7"/></symbol>
+    <symbol id="icon-chevron" viewBox="0 0 24 24"><path d="m7 10 5 5 5-5"/></symbol>
+    <symbol id="icon-close" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></symbol>
+    <symbol id="icon-layers" viewBox="0 0 24 24"><path d="m12 3 9 5-9 5-9-5zm9 9-9 5-9-5m18 4-9 5-9-5"/></symbol>
+    <symbol id="icon-download" viewBox="0 0 24 24"><path d="M12 3v12m-4-4 4 4 4-4M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></symbol>
+  </svg>
+  <a class="skip-link" href="#lectures"><span data-i18n="跳到讲座列表">跳到讲座列表</span></a>
+  <header class="site-header">
+    <div class="shell header-inner">
+      <a class="brand" href="#top">
+        <span class="brand-mark"><svg class="icon"><use href="#icon-book"/></svg></span>
+        <span class="brand-name"><b data-i18n="燕园讲坛">燕园讲坛</b><span data-i18n="北京大学讲座索引">北京大学讲座索引</span></span>
+      </a>
+      <nav class="header-nav" aria-label="主导航" data-i18n-aria-label="主导航">
+        <a href="#lectures" data-view="grid" aria-current="true" data-i18n="讲座速览">讲座速览</a>
+        <a href="#lectures" data-view="calendar" data-i18n="讲座日历">讲座日历</a>
+        <a href="#sources" data-i18n="数据来源">数据来源</a>
+      </nav>
+      <div class="header-actions">
+        <button class="language-toggle" id="language-toggle" type="button" lang="en" aria-label="Switch to English">English</button>
+        <button class="my-saved" type="button" data-view="saved" aria-pressed="false">
+          <svg class="icon"><use href="#icon-bookmark"/></svg>
+          <span data-i18n="我的收藏">我的收藏</span><span id="saved-count" class="saved-count" hidden></span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero" aria-labelledby="hero-title">
+      <picture>
+        <source media="(max-width: 43.5rem)" srcset="assets/yanyuan-dawn-mobile.webp">
+        <img class="hero-image" src="assets/yanyuan-dawn.webp" width="1920" height="985" alt="冬日朝霞下的未名湖与博雅塔" data-i18n-alt="冬日朝霞下的未名湖与博雅塔" fetchpriority="high">
+      </picture>
+      <div class="hero-shade"></div>
+      <div class="shell hero-inner">
+        <div class="hero-copy">
+          <p class="hero-kicker"><span></span> <span data-i18n="北京大学 · 校园讲座指南">北京大学 · 校园讲座指南</span></p>
+          <h1 id="hero-title"><span data-i18n="燕园">燕园</span> <span data-i18n="讲坛">讲坛</span></h1>
+          <p class="hero-summary"><span data-i18n="聚合北大院系公开讲座、论坛与学术报告，">聚合北大院系公开讲座、论坛与学术报告，</span><br class="desktop-break"><span data-i18n="按学科、日期和地点查找。">按学科、日期和地点查找。</span></p>
+          <div class="hero-actions">
+            <a class="button accent-button" href="#lectures" data-view="grid"><svg class="icon"><use href="#icon-browse"/></svg> <span data-i18n="浏览讲座">浏览讲座</span></a>
+            <a class="button glass-button" href="#lectures" data-view="calendar"><svg class="icon"><use href="#icon-calendar"/></svg> <span data-i18n="查看日历">查看日历</span></a>
+          </div>
+        </div>
+        <dl class="hero-stats" aria-label="讲座统计" data-i18n-aria-label="讲座统计">
+          <div><dt data-i18n="已收录">已收录</dt><dd id="stat-total">—</dd></div>
+          <div><dt data-i18n="待开始">待开始</dt><dd id="stat-upcoming">—</dd></div>
+          <div><dt data-i18n="公告来源">公告来源</dt><dd id="stat-sources">—</dd></div>
+        </dl>
+      </div>
+    </section>
+
+    <section id="lectures" class="shell explorer" aria-labelledby="lecture-heading" tabindex="-1">
+      <div class="section-head">
+        <div>
+          <h2 id="lecture-heading" data-i18n="讲座速览">讲座速览</h2>
+          <p class="section-subtitle" id="view-subtitle" data-i18n="按时间与学科找到感兴趣的讲座">按时间与学科找到感兴趣的讲座</p>
+        </div>
+        <div class="explorer-tools">
+          <label class="search-box">
+            <svg class="icon"><use href="#icon-search"/></svg>
+            <span class="sr-only" data-i18n="搜索讲座">搜索讲座</span>
+            <input type="search" id="lecture-search" placeholder="搜索标题、主讲人或地点" data-i18n-placeholder="搜索标题、主讲人或地点" autocomplete="off">
+          </label>
+          <div class="view-switch" role="group" aria-label="展示方式" data-i18n-aria-label="展示方式">
+            <button type="button" data-view="grid" aria-pressed="true"><svg class="icon"><use href="#icon-browse"/></svg><span data-i18n="列表">列表</span></button>
+            <button type="button" data-view="calendar" aria-pressed="false"><svg class="icon"><use href="#icon-calendar"/></svg><span data-i18n="日历">日历</span></button>
+          </div>
+        </div>
+      </div>
+
+      <div class="browse-panel">
+      <div class="live-bar" id="live-panel" data-state="connecting">
+        <div class="live-summary"><span class="live-dot" aria-hidden="true"></span><div><strong id="live-label"><span data-i18n="正在连接更新服务">正在连接更新服务</span></strong><p id="live-progress" role="status"></p></div></div>
+        <button class="button subtle-button" id="live-refresh" type="button" data-i18n="立即更新">立即更新</button>
+      </div>
+      <div class="filter-bar">
+        <label class="select-control">
+          <span class="sr-only" data-i18n="按学院筛选">按学院筛选</span>
+          <select id="school-filter"><option value="" data-i18n="全部学院 / 单位">全部学院 / 单位</option></select>
+          <svg class="icon"><use href="#icon-chevron"/></svg>
+        </label>
+        <div id="subject-filters" class="subject-filters" role="group" aria-label="学科筛选" data-i18n-aria-label="学科筛选"></div>
+        <label id="period-control" class="select-control">
+          <span class="sr-only" data-i18n="讲座时间范围">讲座时间范围</span>
+          <select id="lecture-period">
+            <option value="upcoming" data-i18n="即将举行">即将举行</option>
+            <option value="all" data-i18n="所有日期">所有日期</option>
+            <option value="past" data-i18n="往期讲座">往期讲座</option><option value="unknown" data-i18n="日期待确认">日期待确认</option>
+          </select>
+          <svg class="icon"><use href="#icon-chevron"/></svg>
+        </label>
+      </div>
+      </div>
+
+      <div id="calendar-panel" class="calendar-panel" hidden>
+        <div class="calendar-head">
+          <h3 id="calendar-month"></h3>
+          <div class="calendar-controls">
+            <button type="button" class="button subtle-button" id="previous-month" data-i18n="上个月">上个月</button>
+            <button type="button" class="button subtle-button" id="current-month" data-i18n="今天">今天</button>
+            <button type="button" class="button subtle-button" id="next-month" data-i18n="下个月">下个月</button>
+          </div>
+        </div>
+        <div class="calendar-week" aria-hidden="true">
+          <span>一</span><span>二</span><span>三</span><span>四</span><span>五</span><span>六</span><span>日</span>
+        </div>
+        <div id="calendar-days" class="calendar-days" role="group" aria-label="选择讲座日期" data-i18n-aria-label="选择讲座日期"></div>
+      </div>
+
+      <div class="results-bar">
+        <p id="results-label" role="status"></p>
+        <button class="text-button" id="clear-day" type="button" hidden data-i18n="查看本月全部">查看本月全部</button>
+        <span class="results-zone"><svg class="icon"><use href="#icon-clock"/></svg> <span data-i18n="北京时间">北京时间</span></span>
+      </div>
+
+      <div id="lecture-grid" class="lecture-grid"></div>
+      <div id="empty-state" class="empty-state" hidden>
+        <span class="empty-icon"><svg class="icon"><use href="#icon-search"/></svg></span>
+        <h3 id="empty-title"></h3>
+        <p id="empty-message"></p>
+        <button class="button subtle-button" type="button" id="reset-filters" data-i18n="清除筛选">清除筛选</button>
+      </div>
+      <div class="more-row"><button id="previous-results" class="button subtle-button" type="button" hidden data-i18n="上一页">上一页</button><button id="show-more" class="button subtle-button" type="button" hidden data-i18n="加载更多">加载更多</button></div>
+      <noscript><p class="empty-state" data-i18n="启用 JavaScript 后即可查看和筛选讲座。">启用 JavaScript 后即可查看和筛选讲座。</p></noscript>
+    </section>
+
+    <section class="sources-band" aria-labelledby="sources-heading" id="sources">
+      <div class="shell sources-inner">
+        <div class="section-head">
+          <div><h2 id="sources-heading" data-i18n="数据来源">数据来源</h2><p class="section-subtitle" data-i18n="讲座安排及参加方式以院系原始公告为准。">讲座安排及参加方式以院系原始公告为准。</p></div>
+          <p id="crawl-time" class="crawl-time"></p>
+        </div>
+        <div id="sources-list" class="sources-list"></div>
+        <details class="image-credits">
+          <summary data-i18n="图片来源">图片来源</summary>
+          <p data-i18n="缺少讲座海报时，卡片会使用北大校园风景。">缺少讲座海报时，卡片会使用北大校园风景。</p>
+          <ul>
+            <li><span data-i18n="首页未名湖与博雅塔，隋雪纯摄。">首页未名湖与博雅塔，隋雪纯摄。</span><a href="https://www.pku.edu.cn/close-up_pku2026.html" target="_blank" rel="noopener noreferrer"><span data-i18n="北京大学官网">北京大学官网</span></a></li>
+            <li data-campus-photo="assets/campus-west-gate.webp"><a href="https://commons.wikimedia.org/wiki/File:West_Gate_of_Peking_University.jpg" target="_blank" rel="noopener noreferrer" data-photo-zh="北京大学西门，維基小霸王摄" data-photo-en="Peking University West Gate, photo by Weiji Xiaobawang">北京大学西门，維基小霸王摄</a> · <a href="https://creativecommons.org/licenses/by-sa/3.0/" target="_blank" rel="noopener noreferrer">CC BY-SA 3.0</a></li>
+            <li data-campus-photo="assets/campus-boya.webp"><a href="https://commons.wikimedia.org/wiki/File:2017-05-05_Boya_Pagoda.jpg" target="_blank" rel="noopener noreferrer" data-photo-zh="博雅塔，Windmemories摄" data-photo-en="Boya Pagoda, photo by Windmemories">博雅塔，Windmemories摄</a> · <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener noreferrer">CC BY-SA 4.0</a></li>
+            <li data-campus-photo="assets/campus-langrun.webp"><a href="https://commons.wikimedia.org/wiki/File:Langrun_Garden.jpg" target="_blank" rel="noopener noreferrer" data-photo-zh="朗润园，Duttada18摄" data-photo-en="Langrun Garden, photo by Duttada18">朗润园，Duttada18摄</a> · <a href="https://creativecommons.org/licenses/by-sa/3.0/" target="_blank" rel="noopener noreferrer">CC BY-SA 3.0</a></li>
+            <li data-campus-photo="assets/campus-jingyuan.webp"><a href="https://commons.wikimedia.org/wiki/File:Jingyuan_Garden,_Peking_University.jpg" target="_blank" rel="noopener noreferrer" data-photo-zh="静园，如沐西风摄" data-photo-en="Jingyuan Garden, photo by Rumu Xifeng">静园，如沐西风摄</a> · <a href="https://creativecommons.org/licenses/by-sa/3.0/" target="_blank" rel="noopener noreferrer">CC BY-SA 3.0</a></li>
+            <li data-campus-photo="assets/campus-weiming-autumn.webp"><a href="https://commons.wikimedia.org/wiki/File:Autumn_in_Peking_University%27s_Weiming_Lake_Island_002.jpg" target="_blank" rel="noopener noreferrer" data-photo-zh="未名湖湖心岛秋景，星外之神摄" data-photo-en="Autumn on Weiming Lake Island, photo by Xingwai Zhishen">未名湖湖心岛秋景，星外之神摄</a> · <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener noreferrer">CC BY-SA 4.0</a></li>
+            <li data-campus-photo="assets/campus-weiming-dusk.webp"><a href="https://commons.wikimedia.org/wiki/File:Weiming_Lake_Spring_Dusk.jpg" target="_blank" rel="noopener noreferrer" data-photo-zh="未名湖春日暮色，星外之神摄" data-photo-en="Spring Dusk at Weiming Lake, photo by Xingwai Zhishen">未名湖春日暮色，星外之神摄</a> · <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener noreferrer">CC BY-SA 4.0</a></li>
+            <li data-campus-photo="assets/campus-library-exterior.webp"><a href="https://commons.wikimedia.org/wiki/File:The_library_of_pku.jpg" target="_blank" rel="noopener noreferrer" data-photo-zh="北京大学图书馆外景，Frjj摄" data-photo-en="Peking University Library, photo by Frjj">北京大学图书馆外景，Frjj摄</a> · <a href="https://creativecommons.org/licenses/by-sa/3.0/" target="_blank" rel="noopener noreferrer">CC BY-SA 3.0</a></li>
+            <li data-campus-photo="assets/campus-island-pavilion.webp"><a href="https://commons.wikimedia.org/wiki/File:%E5%8C%97%E4%BA%AC%E5%A4%A7%E5%AD%B8%E5%B3%B6%E4%BA%AD.jpg" target="_blank" rel="noopener noreferrer" data-photo-zh="北京大学岛亭，葉又嘉摄" data-photo-en="Peking University Island Pavilion, photo by Ye Youjia">北京大学岛亭，葉又嘉摄</a> · <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener noreferrer">CC BY-SA 4.0</a></li>
+            <li data-campus-photo="assets/campus-east-gate.webp"><a href="https://commons.wikimedia.org/wiki/File:East_gate_of_Peking_University_%2820250605110404%29.jpg" target="_blank" rel="noopener noreferrer" data-photo-zh="北京大学东门，N509FZ摄" data-photo-en="Peking University East Gate, photo by N509FZ">北京大学东门，N509FZ摄</a> · <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener noreferrer">CC BY-SA 4.0</a></li>
+            <li data-campus-photo="assets/campus-langrun-bridge.webp"><a href="https://commons.wikimedia.org/wiki/File:Bridge%2C_Peking_University1.jpg" target="_blank" rel="noopener noreferrer" data-photo-zh="燕园石桥，Huangdan2060摄" data-photo-en="Stone Bridge at Peking University, photo by Huangdan2060">燕园石桥，Huangdan2060摄</a> · <a href="https://creativecommons.org/publicdomain/zero/1.0/" target="_blank" rel="noopener noreferrer">CC0 1.0</a></li>
+            <li data-campus-photo="assets/campus-winter-lake.webp"><a href="https://commons.wikimedia.org/wiki/File:%E5%86%AC%E5%AD%A3%E6%9C%AA%E5%90%8D%E6%B9%96.jpg" target="_blank" rel="noopener noreferrer" data-photo-zh="冬季未名湖，Spirulinakuo摄" data-photo-en="Weiming Lake in Winter, photo by Spirulinakuo">冬季未名湖，Spirulinakuo摄</a> · <a href="https://creativecommons.org/licenses/by-sa/3.0/" target="_blank" rel="noopener noreferrer">CC BY-SA 3.0</a></li>
+            <li data-campus-photo="assets/campus-lake-spring.webp"><a href="https://commons.wikimedia.org/wiki/File:%E6%98%A5%E5%AD%A3%E7%9A%84%E6%9C%AA%E5%90%8D%E6%B9%96%E5%92%8C%E6%B9%96%E5%BF%83%E5%B2%9B.jpg" target="_blank" rel="noopener noreferrer" data-photo-zh="春季的未名湖和湖心岛，Antigng摄" data-photo-en="Weiming Lake and Its Island in Spring, photo by Antigng">春季的未名湖和湖心岛，Antigng摄</a> · <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener noreferrer">CC BY-SA 4.0</a></li>
+            <li data-campus-photo="assets/campus-lake-skating.webp"><a href="https://commons.wikimedia.org/wiki/File:%E6%9C%AA%E5%90%8D%E6%B9%96%E6%BB%91%E5%86%B0.jpg" target="_blank" rel="noopener noreferrer" data-photo-zh="未名湖冰场，維基小霸王摄" data-photo-en="Skating on Weiming Lake, photo by Weiji Xiaobawang">未名湖冰场，維基小霸王摄</a> · <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener noreferrer">CC BY-SA 4.0</a></li>
+            <li data-campus-photo="assets/campus-stone-tablet.webp"><a href="https://commons.wikimedia.org/wiki/File:%E6%9C%AA%E5%90%8D%E6%B9%96%E5%8F%8A%E7%9F%B3%E5%88%BB.jpg" target="_blank" rel="noopener noreferrer" data-photo-zh="未名湖及石刻，Charlie fong摄" data-photo-en="Weiming Lake, Stone Tablet and Pagoda, photo by Charlie fong">未名湖及石刻，Charlie fong摄</a> · <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener noreferrer">CC BY-SA 4.0</a></li>
+            <li data-campus-photo="assets/campus-bell-pavilion.webp"><a href="https://commons.wikimedia.org/wiki/File:%E5%8C%97%E4%BA%AC%E5%A4%A7%E5%AD%B8%E9%90%98%E4%BA%AD.jpg" target="_blank" rel="noopener noreferrer" data-photo-zh="北京大学钟亭，葉又嘉摄" data-photo-en="Peking University Bell Pavilion, photo by Ye Youjia">北京大学钟亭，葉又嘉摄</a> · <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener noreferrer">CC BY-SA 4.0</a></li>
+            <li data-campus-photo="assets/campus-democracy-hall.webp"><a href="https://commons.wikimedia.org/wiki/File:%E5%8C%97%E4%BA%AC%E5%A4%A7%E5%AD%B8%E6%B0%91%E4%B8%BB%E6%A8%93.jpg" target="_blank" rel="noopener noreferrer" data-photo-zh="北京大学民主楼，葉又嘉摄" data-photo-en="Minzhu Building, Peking University, photo by Ye Youjia">北京大学民主楼，葉又嘉摄</a> · <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener noreferrer">CC BY-SA 4.0</a></li>
+            <li data-campus-photo="assets/campus-physics-exterior.webp"><a href="https://commons.wikimedia.org/wiki/File:School_of_Physics.jpg" target="_blank" rel="noopener noreferrer" data-photo-zh="北京大学物理学院，Europejska摄" data-photo-en="School of Physics, Peking University, photo by Europejska">北京大学物理学院，Europejska摄</a> · <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener noreferrer">CC BY-SA 4.0</a></li>
+            <li data-campus-photo="assets/campus-life-sciences.webp"><a href="https://commons.wikimedia.org/wiki/File:School_of_Life_Sciences.jpg" target="_blank" rel="noopener noreferrer" data-photo-zh="北京大学生命科学学院，Europejska摄" data-photo-en="School of Life Sciences, Peking University, photo by Europejska">北京大学生命科学学院，Europejska摄</a> · <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener noreferrer">CC BY-SA 4.0</a></li>
+            <li data-campus-photo="assets/campus-office-building.webp"><a href="https://commons.wikimedia.org/wiki/File:Peking_University%2C_Office_Building.JPG" target="_blank" rel="noopener noreferrer" data-photo-zh="北京大学贝公楼，如沐西风摄" data-photo-en="Beigong Building, Peking University, photo by Rumu Xifeng">北京大学贝公楼，如沐西风摄</a> · <a href="https://creativecommons.org/licenses/by-sa/3.0/" target="_blank" rel="noopener noreferrer">CC BY-SA 3.0</a></li>
+            <li data-campus-photo="assets/campus-pond-panorama.webp"><a href="https://commons.wikimedia.org/wiki/File:Weiming_Lake_Panoramic_View.jpg" target="_blank" rel="noopener noreferrer" data-photo-zh="石舫远眺未名湖，Harryswordsman摄" data-photo-en="Weiming Lake from the Marble Boat, photo by Harryswordsman">石舫远眺未名湖，Harryswordsman摄</a> · <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener noreferrer">CC BY-SA 4.0</a></li>
+            <li data-campus-photo="assets/campus-archaeology.webp"><a href="https://commons.wikimedia.org/wiki/File:School_of_Archaeology_and_Museology_.jpg" target="_blank" rel="noopener noreferrer" data-photo-zh="北京大学考古文博学院，Europejska摄" data-photo-en="School of Archaeology and Museology, Peking University, photo by Europejska">北京大学考古文博学院，Europejska摄</a> · <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener noreferrer">CC BY-SA 4.0</a></li>
+            <li data-campus-photo="assets/campus-history.webp"><a href="https://commons.wikimedia.org/wiki/File:Department_of_History_.jpg" target="_blank" rel="noopener noreferrer" data-photo-zh="北京大学历史学系，Europejska摄" data-photo-en="Department of History, Peking University, photo by Europejska">北京大学历史学系，Europejska摄</a> · <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener noreferrer">CC BY-SA 4.0</a></li>
+            <li data-campus-photo="assets/campus-russian-building.webp"><a href="https://commons.wikimedia.org/wiki/File:%E4%BF%84%E6%96%87%E6%A8%93.jpg" target="_blank" rel="noopener noreferrer" data-photo-zh="原燕京大学俄文楼，葉又嘉摄" data-photo-en="Former Yenching University Russian Language Building, photo by Ye Youjia">原燕京大学俄文楼，葉又嘉摄</a> · <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener noreferrer">CC BY-SA 4.0</a></li>
+            <li data-campus-photo="assets/campus-ciji-temple.webp"><a href="https://commons.wikimedia.org/wiki/File:%E5%8C%97%E4%BA%AC%E6%85%88%E6%B5%8E%E5%AF%BA%E9%81%97%E5%9D%80_2021-06-18.jpg" target="_blank" rel="noopener noreferrer" data-photo-zh="北京大学慈济寺遗址，StefanTsingtauer摄" data-photo-en="Ciji Temple Ruins, Peking University, photo by StefanTsingtauer">北京大学慈济寺遗址，StefanTsingtauer摄</a> · <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener noreferrer">CC BY-SA 4.0</a></li>
+            <li data-campus-photo="assets/campus-geology.webp"><a href="https://commons.wikimedia.org/wiki/File:%E5%8C%97%E4%BA%AC%E5%A4%A7%E5%AD%B8%E5%9C%B0%E8%B3%AA%E5%AD%B8%E9%A4%A81.jpg" target="_blank" rel="noopener noreferrer" data-photo-zh="北京大学地质学馆，葉又嘉摄" data-photo-en="Geology Building, Peking University, photo by Ye Youjia">北京大学地质学馆，葉又嘉摄</a> · <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener noreferrer">CC BY-SA 4.0</a></li>
+          </ul>
+          <p data-i18n="校园照片按原许可证使用，已裁切及缩放。">校园照片按原许可证使用，已裁切及缩放。</p>
+        </details>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="shell footer-inner">
+      <a href="#top" class="footer-brand"><svg class="icon"><use href="#icon-book"/></svg> <span data-i18n="燕园讲坛">燕园讲坛</span></a>
+      <span data-i18n="在燕园，与思想相遇">在燕园，与思想相遇</span>
+    </div>
+  </footer>
+
+  <template id="lecture-template">
+    <article class="lecture-card">
+      <div class="card-visual">
+        <div class="date-tile"><strong class="card-day"></strong><span class="card-month"></span></div>
+        <button type="button" data-action="bookmark" class="bookmark-button" aria-pressed="false"><svg class="icon"><use href="#icon-bookmark"/></svg></button>
+      </div>
+      <div class="card-body">
+        <div class="card-badges">
+          <span class="topic-tag"></span>
+          <span class="event-status"></span>
+        </div>
+        <h3 class="card-title"><a class="card-original" target="_blank" rel="noopener noreferrer"></a></h3>
+        <p class="card-speaker"></p>
+        <ul class="card-facts">
+          <li><svg class="icon"><use href="#icon-clock"/></svg><span class="card-time"></span></li>
+          <li><svg class="icon"><use href="#icon-pin"/></svg><span class="card-location"></span></li>
+        </ul>
+        <footer class="card-footer">
+          <span class="card-source"></span>
+          <span class="card-links"><button type="button" class="card-details" data-action="detail" data-i18n="详情">详情</button><a class="card-details card-original-link" target="_blank" rel="noopener noreferrer"><span data-i18n="查看原文 ↗">查看原文 ↗</span></a></span>
+        </footer>
+      </div>
+    </article>
+  </template>
+
+  <dialog id="lecture-dialog" class="lecture-dialog" aria-labelledby="detail-title">
+    <div id="detail-visual" class="detail-visual">
+      <button type="button" class="close-dialog" aria-label="关闭讲座详情" data-i18n-aria-label="关闭讲座详情" autofocus><svg class="icon"><use href="#icon-close"/></svg></button>
+    </div>
+    <div class="detail-body">
+      <div class="card-badges"><span id="detail-topic" class="topic-tag"></span><span id="detail-status" class="event-status"></span></div>
+      <h2 id="detail-title"></h2>
+      <dl class="detail-facts">
+        <div><dt><svg class="icon"><use href="#icon-calendar"/></svg> <span data-i18n="时间">时间</span></dt><dd id="detail-when"></dd></div>
+        <div><dt><svg class="icon"><use href="#icon-pin"/></svg> <span data-i18n="地点">地点</span></dt><dd id="detail-location"></dd></div>
+        <div><dt><svg class="icon"><use href="#icon-user"/></svg> <span data-i18n="主讲">主讲</span></dt><dd id="detail-speaker"></dd></div>
+        <div><dt><svg class="icon"><use href="#icon-building"/></svg> <span data-i18n="来源">来源</span></dt><dd id="detail-source"></dd></div>
+      </dl>
+      <div class="detail-actions">
+        <a class="button accent-button" id="detail-original" target="_blank" rel="noopener noreferrer"><svg class="icon"><use href="#icon-book"/></svg> <span data-i18n="查看原文 ↗">查看原文 ↗</span></a>
+        <button class="button subtle-button" id="detail-ics" type="button"><svg class="icon"><use href="#icon-download"/></svg> <span data-i18n="添加到日历">添加到日历</span></button>
+        <button type="button" id="detail-bookmark" class="button subtle-button" aria-pressed="false"><svg class="icon"><use href="#icon-bookmark"/></svg><span data-i18n="收藏">收藏</span></button>
+      </div>
+      <p class="detail-feedback" id="detail-feedback" role="status" hidden></p>
+    </div>
+  </dialog>
+  <div class="toast" id="toast" role="status" hidden></div>
+</body>
+</html>
