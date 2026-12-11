@@ -177,7 +177,6 @@ jobs:
           name: github-pages
           path: ${{ runner.temp }}/mirror-artifact
       - name: Update the public mirror branch
-        id: mirror
         run: |
           set -euo pipefail
           repo="$GITHUB_WORKSPACE/.git"
@@ -205,12 +204,30 @@ jobs:
           commit=$(git -c user.name=github-actions -c user.email=41898282+github-actions[bot]@users.noreply.github.com \
             commit-tree "$tree" "${parent[@]}" -m "Publish validated lecture snapshot")
           git push origin "$commit:$branch"
-          echo "changed=true" >> "$GITHUB_OUTPUT"
-      - name: Request a Render deploy when configured
-        if: steps.mirror.outputs.changed == 'true'
+      - name: Reconcile and verify the public Render mirror
         env:
           DEPLOY_HOOK: ${{ secrets.RENDER_MIRROR_DEPLOY_HOOK }}
+          MIRROR_URL: https://yanyuan-lectures-mirror.onrender.com/
         run: |
-          if [[ -n "$DEPLOY_HOOK" ]]; then
-            curl --fail --silent --output /dev/null --retry 3 --retry-all-errors --max-time 20 -X POST "$DEPLOY_HOOK"
+          set -euo pipefail
+          public="$RUNNER_TEMP/mirror-public"
+          verifier="$RUNNER_TEMP/verify_render_mirror.py"
+          unzip -p site-source.zip verify_render_mirror.py > "$verifier"
+          result=0
+          python3 "$verifier" "$public" --url "$MIRROR_URL" || result=$?
+          if [[ "$result" -eq 0 ]]; then
+            exit 0
           fi
+          if [[ "$result" -ne 1 ]]; then
+            exit "$result"
+          fi
+          if [[ -z "$DEPLOY_HOOK" ]]; then
+            echo '::error::Render is behind or unreachable, and RENDER_MIRROR_DEPLOY_HOOK is not configured.'
+            exit 1
+          fi
+          if ! curl --fail --silent --output /dev/null --proto '=https' --connect-timeout 8 \
+            --max-time 12 --retry 2 --retry-max-time 30 --request POST --url "$DEPLOY_HOOK"; then
+            echo '::error::Render did not accept the deployment request. The next publish will check again.'
+            exit 1
+          fi
+          python3 "$verifier" "$public" --url "$MIRROR_URL" --wait 120
