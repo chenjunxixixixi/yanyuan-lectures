@@ -222,8 +222,9 @@ jobs:
             exit "$result"
           fi
           if [[ -z "$DEPLOY_HOOK" ]]; then
-            echo '::error::Render is behind or unreachable, and RENDER_MIRROR_DEPLOY_HOOK is not configured.'
-            exit 1
+            echo '::notice::Render is behind or unreachable. Automatic mirror deployment is waiting for RENDER_MIRROR_DEPLOY_HOOK.'
+            echo 'Render mirror deployment is pending configuration of `RENDER_MIRROR_DEPLOY_HOOK`. The verified release is available on the mirror branch.' >> "$GITHUB_STEP_SUMMARY"
+            exit 0
           fi
           if ! curl --fail --silent --output /dev/null --proto '=https' --connect-timeout 8 \
             --max-time 12 --retry 2 --retry-max-time 30 --request POST --url "$DEPLOY_HOOK"; then
